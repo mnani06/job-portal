@@ -5,6 +5,7 @@ import {
   Navigate,
 } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { AuthProvider } from './context/AuthContext';
 
 import LandingPage from './pages/LandingPage/LandingPage';
 import SignUp from './pages/Auth/SignUp';
@@ -24,18 +25,20 @@ import ProtectedRoute from './routes/ProtectedRoute';
 
 const App = () => {
   return (
-    <div>
+    <AuthProvider>
 
       <Router>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
-          
           <Route path="/find-jobs" element={<JobSeekerDashboard />} />
           <Route path="/job/:jobId" element={<JobDetails />} />
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/saved-jobs" element={<SavedJobs />} />
+
+          <Route element={<ProtectedRoute requiredRole="jobseeker" />}>
+            <Route path="/profile" element={<UserProfile />} />
+            <Route path="/saved-jobs" element={<SavedJobs />} />
+          </Route>
 
           {/*Protected Routes*/}
           <Route element={<ProtectedRoute requiredRole="employer" />}>
@@ -60,7 +63,7 @@ const App = () => {
         }}
       >
       </Toaster>
-    </div>
+    </AuthProvider>
   );
 };
 
