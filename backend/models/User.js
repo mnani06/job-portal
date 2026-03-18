@@ -13,3 +13,17 @@ const userSchema = new mongoose.Schema({
     companyDescription: String,
     companyLogo: String,
 }, { timestamps: true });
+
+//Encrypt password before save
+userSchema.pre("save", async function (next) {
+    if (!this.isModified("password")) return next();
+    this.password = await bcrypt.hash(this.password, 10 );
+    next();
+});
+
+//Match entered password
+userSchema.methods.matchPassword = function(enteredPassword) {
+    return bcrypt.compare(enteredPassword, this.password);
+};
+
+module.exports = mongoose.model("User", userSchema);
